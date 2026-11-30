@@ -63,9 +63,9 @@ def edit(app_id):
 def download():
     filename = request.args.get("file", "")
     filename = filename.replace("../", "")
-    target = os.path.join(UPLOAD_DIR, filename)
-    if not os.path.isfile(target):
+    if os.path.isabs(filename):
         abort(404)
+    target = os.path.join(UPLOAD_DIR, filename)
     return send_file(target)
 
 
