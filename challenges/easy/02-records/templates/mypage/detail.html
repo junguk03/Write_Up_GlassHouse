@@ -10,7 +10,7 @@
             <p><strong>소속</strong> · {{ application.school }}</p>
             <p><strong>희망 좌석</strong> · {{ application.major }}</p>
             <p><strong>상태</strong> · {{ badge(application.status) }}</p>
-            <p><strong>신청 사연</strong><br>{{ application.intro|safe }}</p>
+            <p><strong>신청 사연</strong><br>{{ application.intro }}</p>
         </div>
         <div class="form-actions">
             {{ button("목록으로", "secondary", href="/mypage") }}
