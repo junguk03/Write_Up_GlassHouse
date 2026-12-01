@@ -66,6 +66,8 @@ def download():
     if os.path.isabs(filename):
         abort(404)
     target = os.path.join(UPLOAD_DIR, filename)
+    if not os.path.isfile(target):
+        abort(404)
     return send_file(target)
 
 
