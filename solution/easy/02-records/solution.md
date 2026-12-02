@@ -109,7 +109,7 @@ return render_template("mypage/detail.html", application=target)  # 출력 대�
 
 ### 성공 판별 기준
 1. `/applications/50` 직접 접근은 403.
-2. 내 신청서 1장 생성 후 `/applications/<내것>?view=50` 응답이 id=50 신청서(소속 "Flag!!", 사연 "SUCCESS Find FLAGG")로 바뀐다.
+2. 내 신청서 1장 생성 후 `/applications/<내것>?view=50` 응답이 id=50 신청서(소속 "Flag!!", 사연 "SUCCESS Find FLAG")로 바뀐다.
 3. 좌석(`major`) 자리에 `GlassHouse{...}` 가 렌더된다.
 
 ### 최종 출력 예시 (로컬 검증)
@@ -120,7 +120,7 @@ return render_template("mypage/detail.html", application=target)  # 출력 대�
 3) GET /applications/51?view=50: 200  -> 내용이 id=50 으로 바뀜, FLAG 노출
 ```
 
-핵심은 대조다. 3-2 에서 본 내 신청서(`/applications/51`)와 같은 URL인데, `?view=50` 하나만 붙이면 소유권은 그대로 통과(51)하고 렌더 내용만 남의 것(50)으로 바뀐다 — 소속 "Flag!!", 사연 "SUCCESS Find FLAGG", 좌석 자리에 플래그.
+핵심은 대조다. 3-2 에서 본 내 신청서(`/applications/51`)와 같은 URL인데, `?view=50` 하나만 붙이면 소유권은 그대로 통과(51)하고 렌더 내용만 남의 것(50)으로 바뀐다 — 소속 "Flag!!", 사연 "SUCCESS Find FLAG", 좌석 자리에 플래그.
 
 ![/applications/51?view=50 — 내용이 id=50 으로 바뀌고 좌석 자리에 플래그 노출](images/05-flag.png)
 
