@@ -9,6 +9,8 @@ from routes import admin, apply, auth, main, mypage
 app = Flask(__name__)
 app.config["SECRET_KEY"] = secret("SECRET_KEY") or os.urandom(16).hex()
 app.config["SESSION_COOKIE_NAME"] = "gh_8004"
+# 큰 요청 하나로 메모리가 넘치지 않도록 요청 크기를 10MB 로 제한합니다.
+app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 app.config["FLAG_REVIEW"] = flag("FLAG_REVIEW")
 
 app.register_blueprint(main.bp)
