@@ -1,5 +1,5 @@
-from flask import (Blueprint, abort, current_app, flash, redirect,
-                   render_template, request, session, url_for)
+from flask import (Blueprint, abort, flash, redirect, render_template,
+                   request, session, url_for)
 
 import data
 
@@ -54,9 +54,10 @@ def edit(app_id):
 
     if request.method == "POST":
         for key in request.form:
+            if key in ("id", "user_id") or key not in application:
+                continue
             application[key] = request.form[key]
-        if application["status"] == "accepted":
-            flash("당첨 인증 코드 " + current_app.config["FLAG_REVIEW"], "success")
+        flash("신청서가 수정되었습니다.", "success")
         return redirect(url_for("mypage.list_applications"))
 
     return render_template("apply/form.html", application=application)

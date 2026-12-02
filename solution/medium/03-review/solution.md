@@ -8,7 +8,7 @@
 | 난이도 | Medium |
 | 접속 | `http://<출제조IP>:8004` |
 | 시작 | 회원가입으로 계정 생성 (일반 신청자) |
-| 플래그 형식 | `GlassHouse{...}` (`app.config["FLAG_REVIEW"]`, 당첨 시 flash) |
+| 플래그 형식 | `GlassHouse{...}` (`app.config["FLAG_REVIEW"]`, 당첨 신청서가 있으면 `/mypage` 에 표시) |
 
 최종 목표: 신청서를 내면 결과가 "미당첨(`rejected`)" 으로 고정된다. 신청서 수정 기능이 폼의 모든 필드를 그대로 받아 저장하는 허점을 이용해, 화면에 없는 `status=accepted` 를 끼워 넣어 스스로 "당첨" 으로 만들고 당첨 인증 코드(플래그)를 받는다.
 
@@ -23,7 +23,7 @@
 1. 회원가입 후 신청서를 내면 상태가 `rejected`(미당첨) 로 고정됨을 확인한다. 당첨 코드는 당첨(`accepted`) 신청자에게만 뜬다.
 2. 신청서 수정(edit) 이 폼에 들어온 모든 키를 신청서 객체에 그대로 덮어쓴다(Mass Assignment)는 것을 소스에서 확인한다. 화면 폼엔 `school/major/intro` 뿐이지만, 서버는 "폼에 있는 것만" 이 아니라 "보내온 건 다" 받는다.
 3. 수정 요청에 `status=accepted` 필드를 한 칸 더 끼워 넣는다.
-4. 저장 직후 서버가 `status == "accepted"` 를 보고 당첨 인증 코드를 flash → 플래그.
+4. 저장 후 `/mypage` 로 돌아오면, 당첨(`accepted`) 신청서가 있으므로 당첨 인증 코드가 보인다 → 플래그.
 
 각 단계의 "왜/무엇을 확인했는지"는 3~4절에서 코드와 함께 설명한다.
 
@@ -60,20 +60,26 @@ data.APPLICATIONS[app_id] = {
     "status": "rejected",          # 고정
 }
 
-# edit(): 폼의 '모든' 키를 그대로 덮어쓴다 ← Mass Assignment
+# edit(): id, user_id 만 막고 나머지 필드는 폼 값으로 덮어쓴다 ← Mass Assignment
 @bp.route("/apply/<int:app_id>/edit", methods=["GET", "POST"])
 def edit(app_id):
     ...
     if application["user_id"] != user["id"]:
         abort(403)
     if request.method == "POST":
-        for key in request.form:            # (1) 폼에 들어온 모든 키를
-            application[key] = request.form[key]   # (2) 신청서에 통째로 덮어씀
-        if application["status"] == "accepted":    # (3) 그 결과 status 가 accepted 면
-            flash("당첨 인증 코드 " + current_app.config["FLAG_REVIEW"], "success")  # 플래그
+        for key in request.form:                                   # (1) 폼에 들어온 키 중
+            if key in ("id", "user_id") or key not in application:  #     id, user_id 만 막고
+                continue
+            application[key] = request.form[key]                   # (2) status 까지 덮어씀
+        flash("신청서가 수정되었습니다.", "success")
         return redirect(url_for("mypage.list_applications"))
 ```
-- 원인: 수정이 허용 필드 목록(화이트리스트) 없이 `request.form` 의 모든 키를 신청서 객체에 그대로 할당한다(Mass Assignment). 화면 폼에 없는 민감 필드(`status`)도 요청에 포함만 시키면 덮어쓸 수 있다. 바로 아래 (3)에서 그 값을 당첨 판정에 쓰므로, `status=accepted` 를 주입하면 당첨 처리된다.
+```python
+# routes/mypage.py — 당첨 신청서가 있으면 당첨 인증 코드를 보여 준다
+accepted = any(a["status"] == "accepted" for a in applications)   # (3)
+flag = current_app.config["FLAG_REVIEW"] if accepted else None
+```
+- 원인: 수정이 허용 필드 목록(화이트리스트) 없이 `request.form` 의 키를 신청서 객체에 할당한다(Mass Assignment). `id`, `user_id` 만 막아 두어서, 화면 폼에 없는 민감 필드(`status`)도 요청에 포함만 시키면 덮어쓸 수 있다. 마이페이지(3)가 그 값으로 당첨을 판정하므로, `status=accepted` 를 주입하면 당첨 처리된다.
 - 성립 조건:
   1. 로그인 상태에서 본인 소유 신청서 1장(소유권 검사 통과).
   2. 그 신청서의 수정(`/apply/<id>/edit`) POST 에 `status=accepted` 필드 추가(기존 `school/major/intro` 도 함께 보내면 자연스럽다).
@@ -98,13 +104,13 @@ def edit(app_id):
 ![폼 안에 status=accepted 필드를 추가](images/03-inject.png)
 
 ### 5-3. "수정 저장" 클릭 → 플래그
-페이지의 "수정 저장" 버튼을 누르면, 폼이 `school·major·intro` + 방금 추가한 `status=accepted` 를 함께 POST 한다. 서버가 당첨 처리하고 당첨 인증 코드를 flash 한다.
+페이지의 "수정 저장" 버튼을 누르면, 폼이 `school·major·intro` + 방금 추가한 `status=accepted` 를 함께 POST 한다. 서버가 당첨 처리하고, 돌아온 `/mypage` 에 당첨 인증 코드가 보인다.
 
 ![수정 저장 후 — 당첨 인증 코드(플래그), 신청서 상태도 '당첨'](images/04-flag.png)
 
 ### 성공 판별 기준 / 결과
 1. 신청 직후 상태 `rejected`, 당첨 코드 없음.
-2. `status=accepted` 를 끼워 저장하면 상단에 "당첨 인증 코드 GlassHouse{...}" flash.
+2. `status=accepted` 를 끼워 저장하면 `/mypage` 상단에 "당첨 인증 코드 · GlassHouse{...}" 가 보인다. 새로고침해도 그대로다.
 3. 마이페이지 신청서 상태가 당첨 으로 바뀐다.
 
 플래그: `GlassHouse{...}`
@@ -176,7 +182,7 @@ $ python3 exploit.py http://127.0.0.1:8004
 ## 부록 — 전체 경로 한 줄 요약
 ```
 회원가입/로그인 → /apply 로 신청서 제출(status=rejected 고정)
-  → 신청서 수정(edit)이 request.form 전체를 신청서에 .덮어씀 (화이트리스트 없음 = Mass Assignment)
+  → 신청서 수정(edit)이 id, user_id 만 막고 나머지를 덮어씀 (화이트리스트 없음 = Mass Assignment)
   → /apply/<id>/edit POST 에 status=accepted 주입
-  → 저장 직후 status=="accepted" 판정 → 당첨 인증 코드 GlassHouse{...} flash
+  → /mypage 가 status=="accepted" 판정 → 당첨 인증 코드 GlassHouse{...} 표시
 ```
