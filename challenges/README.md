@@ -1,46 +1,43 @@
 # 문제 모음
 
-난이도별로 폴더를 나눕니다. 폴더 이름은 `<주차>-<짧은이름>` 입니다.
+GlassHouse Christmas CTF (2026년 12월 21일) 에 낸 웹 10문제입니다. 폴더 이름은 `<난이도>_<문제 이름>` 입니다.
 
 ```
-challenges/
-├── easy/      단일 취약점. 한 단계로 플래그에 닿습니다
-├── medium/    두세 개를 엮어야 합니다
-└── hard/      세 개 이상, 또는 별도 인프라가 필요합니다
+challenges/<난이도>_<문제>/
+├── README.md          문제 설명, 점수, 출제, 해결 팀 수
+├── challenge/         문제 서버 소스. docker compose up -d --build 로 실행
+└── solution/
+    ├── solution.md    라이트업
+    ├── exploit.py     익스플로잇
+    └── images/        캡처 (있으면)
 ```
 
 ## 문제 목록
 
-| 난이도 | 문제 | 출제 | 포트 | 풀이 |
-|---|---|---|---|---|
-| Easy | [02-records](easy/02-records) | A조 | 8001 | [solution.md](../solution/easy/02-records/solution.md) |
-| Easy | [02-portal](easy/02-portal) | B조 | 8002 | [solution.md](../solution/easy/02-portal/solution.md) |
-| Easy | [05-staff](easy/05-staff) | B조 | 8007 | [solution.md](../solution/easy/05-staff/solution.md) |
-| Easy | [05-gift](easy/05-gift) | B조 | 8008 | [solution.md](../solution/easy/05-gift/solution.md) |
-| Medium | [03-party-desk](medium/03-party-desk) | A조 | 8003 (팀별 8301~) | [solution.md](../solution/medium/03-party-desk/solution.md) |
-| Medium | [03-review](medium/03-review) | B조 | 8004 | [solution.md](../solution/medium/03-review/solution.md) |
-| Medium | [04-mirror](medium/04-mirror) | B조 | 8006 | [solution.md](../solution/medium/04-mirror/solution.md) |
-| Medium | [05-deadline](medium/05-deadline) | A조 | 8005 | [solution.md](../solution/medium/05-deadline/solution.md) |
-| Hard | [06-ticket](hard/06-ticket) | A조 | 8009 | [solution.md](../solution/hard/06-ticket/solution.md) |
-| Hard | [06-santa](hard/06-santa) | A조 | 8010 | [solution.md](../solution/hard/06-santa/solution.md) |
-| Hard | [06-convert](hard/06-convert) | B조 | 8012 | 대회 미사용 |
-| Hard | [06-draft](hard/06-draft) | B조 | 8013 | 대회 미사용 |
+해결 팀 수는 대회가 끝난 뒤 채웁니다.
 
-## 새 문제 만들기
+| 난이도 | 문제 | 점수 | 출제 | 포트 | 해결 팀 | 풀이 |
+|---|---|---|---|---|---|---|
+| Easy | [records](easy_records) | 100 | A조 | 8001 | - | [solution.md](easy_records/solution/solution.md) · [exploit.py](easy_records/solution/exploit.py) |
+| Easy | [portal](easy_portal) | 100 | B조 | 8002 | - | [solution.md](easy_portal/solution/solution.md) · [exploit.py](easy_portal/solution/exploit.py) |
+| Easy | [staff](easy_staff) | 100 | B조 | 8007 | - | [solution.md](easy_staff/solution/solution.md) · [exploit.py](easy_staff/solution/exploit.py) |
+| Easy | [gift](easy_gift) | 100 | B조 | 8008 | - | [solution.md](easy_gift/solution/solution.md) · [exploit.py](easy_gift/solution/exploit.py) |
+| Medium | [party-desk](medium_party-desk) | 300 | A조 | 8003 | - | [solution.md](medium_party-desk/solution/solution.md) · [exploit.py](medium_party-desk/solution/exploit.py) |
+| Medium | [review](medium_review) | 300 | B조 | 8004 | - | [solution.md](medium_review/solution/solution.md) · [exploit.py](medium_review/solution/exploit.py) |
+| Medium | [mirror](medium_mirror) | 300 | B조 | 8006 | - | [solution.md](medium_mirror/solution/solution.md) · [exploit.py](medium_mirror/solution/exploit.py) |
+| Medium | [deadline](medium_deadline) | 300 | A조 | 8005 | - | [solution.md](medium_deadline/solution/solution.md) · [exploit.py](medium_deadline/solution/exploit.py) |
+| Hard | [ticket](hard_ticket) | 500 | A조 | 8009 | - | [solution.md](hard_ticket/solution/solution.md) · [exploit.py](hard_ticket/solution/exploit.py) |
+| Hard | [santa](hard_santa) | 500 | A조 | 8010 | - | [solution.md](hard_santa/solution/solution.md) · [exploit.py](hard_santa/solution/exploit.py) |
 
-`docs/CTF_WORKFLOW.md` 를 보십시오. 지킬 약속은 `docs/RULES.md` 에 있습니다. 요약하면 이렇습니다.
+party-desk, mirror, ticket, santa 는 대회 때 팀마다 인스턴스를 따로 띄웠습니다.
 
-```bash
-git checkout develop && git pull origin develop
+대회에 쓰지 않은 문제는 [unused/](unused) 에 있습니다.
 
-mkdir -p challenges/easy/02-bac
-rsync -a --exclude venv --exclude __pycache__ --exclude '*.pyc' \
-      app/ challenges/easy/02-bac/
+## 직접 풀어 보기
 
-# 1. .env 의 플래그 값 · 변수 이름 · ADMIN_PASSWORD · SECRET_KEY 를 바꿉니다
-# 2. 검사하는 줄을 지우거나 변형해 취약하게 만듭니다
-# 3. config_flags.py 의 flag() 로 플래그를 심습니다
+```sh
+cd challenges/easy_records/challenge
+cp .env.example .env          # 플래그와 비밀값을 넣습니다
+docker compose up -d --build  # http://localhost:8001
+python3 ../solution/exploit.py http://localhost:8001
 ```
-
-풀이는 `solution/<난이도>/<문제 이름>/` 에 씁니다. `solution/` 은 `.gitignore` 에 들어 있어
-대회가 끝날 때까지 깃에 올라가지 않습니다. 그래서 문제는 만들자마자 `develop` 에 병합해도 답이 새지 않습니다.
