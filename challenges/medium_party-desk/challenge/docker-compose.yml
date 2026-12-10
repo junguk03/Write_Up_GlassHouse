@@ -1,0 +1,11 @@
+services:
+  web:
+    build: .
+    image: glasshouse-party-desk
+    ports:
+      - "${TEAM_PORT:-8003}:8003"
+    env_file: .env
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: "0.5"
+    pids_limit: 64

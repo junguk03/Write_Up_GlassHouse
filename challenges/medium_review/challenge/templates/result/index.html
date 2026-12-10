@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import field, button, badge, page_header %}
+{% block title %}당첨 조회{% endblock %}
+{% block content %}
+<div class="container">
+  {{ page_header("당첨 조회", "신청번호로 신청 결과를 조회합니다.") }}
+
+  <form class="form" method="get" action="/result">
+    {{ field("신청번호", "exam_no", value=request.args.get("exam_no", ""),
+             placeholder="신청서 번호를 입력하세요") }}
+    <div class="form-actions">{{ button("조회", "primary", type="submit") }}</div>
+  </form>
+
+  {% if application %}
+    <div class="card">
+      <p class="card-body">{{ application.applicant_name }} 님 — {{ badge(application.status) }}</p>
+    </div>
+  {% elif request.args.get("exam_no") %}
+    <div class="alert alert-info">해당 신청번호의 신청 내역이 없습니다.</div>
+  {% endif %}
+</div>
+{% endblock %}
